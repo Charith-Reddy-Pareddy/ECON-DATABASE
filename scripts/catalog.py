@@ -7,6 +7,7 @@ import argparse
 import csv
 import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
 
 try:
@@ -68,12 +69,13 @@ def import_csv(csv_path: Path, db_path: Path) -> int:
         f"ON CONFLICT(paper_id) DO UPDATE SET {update_columns}"
     )
 
-    with connect(db_path) as connection:
-        for row in rows:
-            connection.execute(
-                statement,
-                [row.get(field, "") or None for field in EXPECTED_FIELDS],
-            )
+    with closing(connect(db_path)) as connection:
+        with connection:
+            for row in rows:
+                connection.execute(
+                    statement,
+                    [row.get(field, "") or None for field in EXPECTED_FIELDS],
+                )
     return len(rows)
 
 
@@ -111,13 +113,13 @@ def search_papers(
         sql += " WHERE " + " AND ".join(conditions)
     sql += " ORDER BY year DESC, title COLLATE NOCASE LIMIT ?"
     parameters.append(limit)
-    with connect(db_path) as connection:
+    with closing(connect(db_path)) as connection:
         return list(connection.execute(sql, parameters))
 
 
 def export_csv(db_path: Path, output_path: Path) -> int:
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    with connect(db_path) as connection:
+    with closing(connect(db_path)) as connection:
         rows = connection.execute(
             f"SELECT {', '.join(EXPECTED_FIELDS)} FROM papers ORDER BY year, title"
         ).fetchall()
@@ -163,14 +165,18 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "init":
-            with connect(args.db):
+            with closing(connect(args.db)):
                 pass
             print(f"Initialized {args.db}")
         elif args.command == "import":
             count = import_csv(args.csv_path, args.db)
             print(f"Imported or updated {count} paper row(s) from {args.csv_path}")
         elif args.command == "search":
-            if args.year_from and args.year_to and args.year_from > args.year_to:
+            if (
+                args.year_from is not None
+                and args.year_to is not None
+                and args.year_from > args.year_to
+            ):
                 raise ValueError("year-from cannot be greater than year-to")
             print_papers(
                 search_papers(
