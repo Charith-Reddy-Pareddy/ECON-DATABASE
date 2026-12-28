@@ -6,6 +6,7 @@ A curated, source-linked catalog of economics and finance research papers. The r
 
 - `data/papers.csv` is the catalog. Each row represents one work.
 - `scripts/validate_catalog.py` checks required fields, identifiers, and duplicate records.
+- `scripts/catalog.py` imports the CSV into SQLite and supports searching and exporting records.
 - `CONTRIBUTING.md` explains the record and source standards.
 
 ## Add a paper
@@ -48,6 +49,21 @@ python scripts/validate_catalog.py
 ```
 
 The validator exits with a nonzero status if it finds errors. It does not establish that a paper exists or that its metadata is accurate. Check every record against its linked source.
+
+## Use the local SQLite database
+
+Requires Python 3.9 or later. No third-party packages are needed.
+
+```bash
+python scripts/catalog.py init
+python scripts/catalog.py import
+python scripts/catalog.py search "monetary policy" --field macroeconomics --year-from 2010
+python scripts/catalog.py export /tmp/papers-export.csv
+```
+
+The database is created at `data/catalog.sqlite3` and is ignored by Git. The CSV remains the portable source of truth. Import validates the CSV first and safely updates records with matching `paper_id`. Search checks titles, authors, abstracts, fields, keywords, and venues. Searches can be limited by field and year range.
+
+Run the test suite with `python -m unittest discover -s tests -v`.
 
 ## Scope and source standards
 
