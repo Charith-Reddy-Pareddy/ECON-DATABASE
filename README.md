@@ -1,6 +1,8 @@
 # Economics and Finance Research Paper Database
 
-A curated, source-linked catalog of economics and finance research papers. The repository stores bibliographic metadata and links to lawful paper versions. It does not redistribute copyrighted full text.
+A curated, source-linked catalog of economics and finance research papers. The repository stores bibliographic metadata and links to publisher or research-repository records. It does not redistribute full texts or abstracts.
+
+The initial collection contains 18 papers across labor, development, macroeconomics, banking, corporate finance, and asset pricing. It is a starting bibliography, not an exhaustive or ranked list. Each entry should be checked against its linked record, and coverage can be expanded as the project develops.
 
 ## Repository contents
 
