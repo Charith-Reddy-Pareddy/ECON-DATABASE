@@ -5,11 +5,16 @@ on:
     paths:
       - "data/papers.csv"
       - "scripts/validate_catalog.py"
+      - "scripts/catalog.py"
+      - "tests/**"
       - ".github/workflows/catalog-validation.yml"
+  workflow_dispatch:
   pull_request:
     paths:
       - "data/papers.csv"
       - "scripts/validate_catalog.py"
+      - "scripts/catalog.py"
+      - "tests/**"
       - ".github/workflows/catalog-validation.yml"
 
 permissions:
